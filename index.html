@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bomba Sorteos - ¡Participa y Gana!</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.32/dist/sweetalert2.min.css">
+    <style> 
+        :root {
+            --primary: #FF6B35;
+            --secondary: #FFE45C;
+            --accent: #FF2F73;
+            --success: #28a745;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --light-bg: #f8f9fa;
+            --dark-text: #343a40;
+        }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            color: var(--dark-text);
+            padding-bottom: 80px;
+        }
+        
+        .brand-header {
+            text-align: center;
+            padding: 20px 0;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            margin-bottom: 25px;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .brand-title {
+            font-size: 2.8rem;
+            font-weight: 900;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            letter-spacing: 1px;
+        }
+        
+        .brand-subtitle {
+            font-size: 1.2rem;
+            font-weight: 500;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        
+        /* ESTILOS DE IMAGEN AÑADIDOS */
+        .raffle-image-container {
+            text-align: center; /* Centra la imagen */
+            margin-bottom: 25px;
+            padding: 0 15px; /* Pequeño padding para móviles */
+        }
+
+        .raffle-image {
+            max-width: 100%; /* Asegura que la imagen no desborde en móviles */
+            width: auto;
+            max-height: 250px; /* Limita la altura para que no sea muy grande */
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            display: block; /* Necesario para que 'margin: 0 auto;' funcione */
+            margin: 0 auto;
+        }
+        /* FIN ESTILOS DE IMAGEN AÑADIDOS */
+
+        .card {
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            overflow: hidden;
+            border: none;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            color: white;
+            font-weight: 700;
+            border-bottom: none;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+        }
+        
+        .admin-toggle {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.5);
+            color: white;
+            cursor: pointer;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .admin-form {
+            display: none;
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 300px;
+            padding: 20px;
+            background: white;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            z-index: 99;
+            border-radius: 0 0 0 16px;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        
+        .admin-panel {
+            display: none;
+            margin-bottom: 20px;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            padding: 20px;
+        }
+        
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .grid-item {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            position: relative;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        
+        @media (max-width: 768px) {
+            .grid-container {
+                grid-template-columns: repeat(5, 1fr);
+            }
+            
+            .grid-item {
+                font-size: 0.9rem;
+            }
+            
+            .brand-title {
+                font-size: 2.2rem;
+            }
+        }
+        
+        .available {
+            background: linear-gradient(145deg, #e9ecef, #ffffff);
+            border: 2px solid #dee2e6;
+            color: #495057;
+        }
+        
+        .available:hover {
+            background: linear-gradient(145deg, #dee2e6, #f1f3f5);
+            transform: scale(1.08);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .separated {
+            background: linear-gradient(145deg, var(--warning), #ffd351);
+            color: white;
+            border: 2px solid var(--warning);
+        }
+        
+        .chosen {
+            background: linear-gradient(145deg, var(--info), #1ec3e8);
+            color: white;
+            border: 2px solid var(--info);
+        }
+        
+        .sold {
+            background: linear-gradient(145deg, var(--success), #34ce57);
+            color: white;
+            border: 2px solid var(--success);
+        }
+        
+        .progress-container {
+            margin-bottom: 30px;
+        }
+        
+        .progress {
+            height: 22px;
+            border-radius: 11px;
+            background-color: #e9ecef;
+            overflow: hidden;
+        }
+        
+        .progress-bar-available {
+            background-color: #e9ecef;
+        }
+        
+        .progress-bar-separated {
+            background: linear-gradient(to right, var(--warning), #ffd351);
+        }
+        
+        .progress-bar-chosen {
+            background: linear-gradient(to right, var(--info), #1ec3e8);
+        }
+        
+        .progress-bar-sold {
+            background: linear-gradient(to right, var(--success), #34ce57);
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 5px 10px;
+            font-weight: 500;
+        }
+        
+        .legend-color {
+            width: 18px;
+            height: 18px;
+            margin-right: 8px;
+            border-radius: 4px;
+        }
+        
+        .raffle-info {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            border: none;
+            font-weight: 600;
+            padding: 12px 20px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(to right, var(--secondary), #ffed7a);
+            border: none;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .btn-whatsapp {
+            background: linear-gradient(to right, #25D366, #128C7E);
+            color: white;
+            border: none;
+            font-weight: 600;
+        }
+        
+        .btn-whatsapp:hover {
+            background: linear-gradient(to right, #20bd5c, #0f7a63);
+            color: white;
+        }
+        
+        /* Modificamos el estilo del botón de compra para que sea más genérico/principal */
+        .btn-buy-now {
+            background: linear-gradient(to right, var(--primary), var(--accent)); /* Usamos el color principal */
+            color: white;
+            border: none;
+            font-weight: 600;
+        }
+
+        .btn-buy-now:hover {
+            background: linear-gradient(to right, #e62967, #cc1a4f);
+        }
+        /* FIN Modificación */
+        
+        .countdown {
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 10px;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            padding: 10px;
+            border-radius: 10px;
+            background-color: rgba(255, 107, 53, 0.1);
+        }
+        
+        .share-section {
+            text-align: center;
+            margin: 25px 0;
+        }
+        
+        .share-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 10px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            color: white;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .share-btn:hover {
+            transform: scale(1.1);
+            color: white;
+        }
+
+        /* Estilos específicos para los botones de compartir */
+        .whatsapp-share {
+            background: linear-gradient(to right, #25D366, #128C7E);
+        }
+        
+        .instagram-share {
+            background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%);
+        }
+        
+        .instagram-share:hover {
+            box-shadow: 0 5px 15px rgba(214, 36, 159, 0.6);
+        }
+        
+        .winner-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--accent);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .highlight {
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .floating-action {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+    <div class="brand-header">
+        <h1 class="brand-title">BOMBA SORTEOS</h1>
+        <p class="brand-subtitle">¡Participa, gana y diviértete!</p>
+    </div>
+    
+    <div class="raffle-image-container">
+        <img 
+            src="TU_URL_DE_IMAGEN_AQUÍ" 
+            alt="Imagen del premio del sorteo" 
+            class="raffle-image"
+        >
+    </div>
+    <div class="container py-4">
+        <button class="admin-toggle" id="adminToggle">
+            <i class="fa-solid fa-gear"></i>
+        </button>
+        
+        <div class="admin-form" id="adminForm">
+            <div class="mb-3">
+                <h5 class="mb-3">Acceso Administrador</h5>
+                <label for="adminCode" class="form-label">Código de Administrador:</label>
+                <input type="password" class="form-control" id="adminCode">
+            </div>
+            <button class="btn btn-primary w-100 mb-3" id="adminLogin">Ingresar</button>
+            <button class="btn btn-outline-secondary w-100" id="closeAdminForm">Cerrar</button>
+        </div>
+        
+        <div class="admin-panel" id="adminPanel">
+            <h4 class="mb-3"><i class="fa-solid fa-user-shield me-2"></i>Panel de Administrador</h4>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <button class="btn btn-success w-100 mb-2" id="createRaffle" data-bs-toggle="modal" data-bs-target="#newRaffleModal">
+                        <i class="fa-solid fa-plus me-1"></i> Crear Nueva Rifa
+                    </button>
+                    <button class="btn btn-danger w-100 mb-2" id="deleteRaffle">
+                        <i class="fa-solid fa-trash me-1"></i> Borrar Rifa
+                    </button>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <button class="btn btn-warning w-100 mb-2" id="resetRaffle">
+                        <i class="fa-solid fa-rotate me-1"></i> Resetear Rifa
+                    </button>
+                    <button class="btn btn-info w-100 mb-2 text-white" id="exportData">
+                        <i class="fa-solid fa-download me-1"></i> Exportar Datos
+                    </button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <button class="btn btn-primary w-100" id="markAsSold">
+                        <i class="fa-solid fa-check-circle me-1"></i> Marcar como Vendido
+                    </button>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <button class="btn btn-secondary w-100" id="internalDraw">
+                        <i class="fa-solid fa-gift me-1"></i> Sorteo Interno
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="raffle-info">
+            <div class="row">
+                <div class="col-md-6">
+                    <h2 id="raffleName">Gran Sorteo Bomba</h2>
+                    <p id="raffleDescription">¡Participa por increíbles premios y diviértete con Bomba Sorteos!</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p><strong>Precio: </strong><span id="rafflePrice" class="fw-bold">$5.000</span></p>
+                    <p><strong>Fecha Sorteo: </strong><span id="raffleDate" class="fw-bold">31/12/2025</span></p>
+                    <div class="countdown" id="countdown">Faltan: 00D:00H:00M:00S</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="share-section">
+            <h5>Comparte este sorteo</h5>
+            <a href="#" class="share-btn whatsapp-share" id="shareWhatsApp">
+                <i class="fab fa-whatsapp"></i>
+            </a>
+            <a href="#" class="share-btn instagram-share" id="shareInstagram">
+                <i class="fab fa-instagram"></i>
+            </a>
+        </div>
+        
+        <div class="progress-container">
+            <h5>Progreso del Sorteo</h5>
+            <div class="progress">
+                <div class="progress-bar progress-bar-available" id="progressAvailable" role="progressbar" style="width: 100%"></div>
+                <div class="progress-bar progress-bar-separated" id="progressSeparated" role="progressbar" style="width: 0%"></div>
+                <div class="progress-bar progress-bar-chosen" id="progressChosen" role="progressbar" style="width: 0%"></div>
+                <div class="progress-bar progress-bar-sold" id="progressSold" role="progressbar" style="width: 0%"></div>
+            </div>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #e9ecef;"></div>
+                    <span>Disponibles: <span id="countAvailable">100</span></span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(to right, var(--warning), #ffd351);"></div>
+                    <span>Separados: <span id="countSeparated">0</span></span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(to right, var(--info), #1ec3e8);"></div>
+                    <span>Escogidos: <span id="countChosen">0</span></span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(to right, var(--success), #34ce57);"></div>
+                    <span>Vendidos: <span id="countSold">0</span></span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Números Disponibles</span>
+                <button class="btn btn-sm btn-light" id="randomPick">
+                    <i class="fa-solid fa-dice me-1"></i> Número Aleatorio
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="grid-container" id="numberGrid">
+                    </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                Información del Participante
+            </div>
+            <div class="card-body">
+                <form id="customerForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="firstName" class="form-label">Nombres</label>
+                            <input type="text" class="form-control" id="firstName" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="lastName" class="form-label">Apellidos</label>
+                            <input type="text" class="form-control" id="lastName" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="phoneNumber" class="form-label">Número de Celular</label>
+                            <input type="tel" class="form-control" id="phoneNumber" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="selectedNumber" class="form-label">Número Seleccionado</label>
+                            <input type="text" class="form-control" id="selectedNumber" readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 mt-3">
+                        <button type="button" class="btn btn-buy-now" id="payButton">
+                            <i class="fa-solid fa-dollar-sign me-1"></i> PAGA AQUÍ / COMPRAR
+                        </button>
+                        </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal fade" id="newRaffleModal" tabindex="-1" aria-labelledby="newRaffleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="newRaffleModalLabel">Crear Nueva Rifa</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="raffleForm">
+                        <div class="mb-3">
+                            <label for="newRaffleName" class="form-label">Nombre del Sorteo</label>
+                            <input type="text" class="form-control" id="newRaffleName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newRaffleDescription" class="form-label">Descripción del Premio</label>
+                            <textarea class="form-control" id="newRaffleDescription" rows="3" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newRafflePrice" class="form-label">Precio</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" class="form-control" id="newRafflePrice" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newRaffleDate" class="form-label">Fecha del Sorteo</label>
+                            <input type="datetime-local" class="form-control" id="newRaffleDate" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="saveNewRaffle">Crear</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal fade" id="paymentSuccessModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">¡Participación Confirmada!</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Tu solicitud ha sido enviada por WhatsApp. Por favor, realiza el pago a través de ese chat.</p>
+                    <p>Una vez que el administrador confirme tu pago, tu número quedará marcado como **VENDIDO**.</p>
+                    <p>Número apartado: <span id="confirmedNumber"></span></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Aceptar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal fade" id="drawModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Sorteo en Progreso</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center py-5">
+                    <div class="spinner-border text-primary mb-3" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                    <h2>Seleccionando ganador...</h2>
+                    <div id="drawResult" class="mt-4" style="display: none;">
+                        <h3 class="text-success">¡Felicidades al ganador!</h3>
+                        <div class="border border-success rounded-circle mx-auto my-3 d-flex align-items-center justify-content-center" style="width: 100px; height: 100px;">
+                            <span id="winningNumber" class="display-4"></span>
+                        </div>
+                        <p id="winnerName" class="fs-5"></p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="floating-action">
+        <button class="btn btn-primary btn-lg rounded-circle shadow" id="quickPick" style="width: 60px; height: 60px;">
+            <i class="fa-solid fa-dice"></i>
+        </button>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.32/dist/sweetalert2.all.min.js"></script>
+    <script>
+        // Global variables
+        const adminCode = "bombasorteos2025"; // Secret admin code
+        let isAdmin = false;
+        let isMarkingAsSold = false;
+        let participants = [];
+        let selectedNumbers = [];
+        // NÚMERO DE WHATSAPP DEL ADMINISTRADOR (Actualizado)
+        const adminWhatsappNumber = "573215714548"; 
+        
+        let raffleData = {
+            name: "Gran Sorteo Bomba",
+            description: "¡Participa por increíbles premios y diviértete con Bomba Sorteos!",
+            price: 5000,
+            date: new Date("2025-12-31T12:00:00")
+        };
+        
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeGrid();
+            initializeEventListeners();
+            loadFromLocalStorage();
+            updateProgressBar();
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+        });
+        
+        // Initialize the grid with numbers 00-99
+        function initializeGrid() {
+            const grid = document.getElementById('numberGrid');
+            grid.innerHTML = '';
+            
+            for (let i = 0; i < 100; i++) {
+                const numberStr = i.toString().padStart(2, '0');
+                const gridItem = document.createElement('div');
+                gridItem.className = 'grid-item available';
+                gridItem.dataset.number = numberStr;
+                gridItem.textContent = numberStr;
+                gridItem.addEventListener('click', handleNumberClick);
+                grid.appendChild(gridItem);
+            }
+        }
+        
+        function initializeEventListeners() {
+            // Admin toggle button
+            document.getElementById('adminToggle').addEventListener('click', toggleAdminForm);
+            document.getElementById('closeAdminForm').addEventListener('click', closeAdminForm);
+            
+            // Admin login
+            document.getElementById('adminLogin').addEventListener('click', handleAdminLogin);
+            
+            // Admin panel buttons
+            document.getElementById('deleteRaffle').addEventListener('click', handleDeleteRaffle);
+            document.getElementById('resetRaffle').addEventListener('click', handleResetRaffle);
+            document.getElementById('exportData').addEventListener('click', handleExportData);
+            document.getElementById('markAsSold').addEventListener('click', toggleMarkAsSold);
+            document.getElementById('internalDraw').addEventListener('click', handleInternalDraw);
+            document.getElementById('saveNewRaffle').addEventListener('click', handleSaveNewRaffle);
+            
+            // Customer form buttons
+            document.getElementById('randomPick').addEventListener('click', handleRandomPick);
+            document.getElementById('quickPick').addEventListener('click', handleRandomPick);
+            // El botón de pago ahora llama a la función de redirección a WhatsApp
+            document.getElementById('payButton').addEventListener('click', handleWhatsAppRedirect); 
+            
+            // Share buttons
+            document.getElementById('shareWhatsApp').addEventListener('click', shareOnWhatsApp);
+            const instagramShareBtn = document.getElementById('shareInstagram');
+            if (instagramShareBtn) {
+                instagramShareBtn.addEventListener('click', shareOnInstagram);
+            }
+        }
+        
+        // Handle number click event
+        function handleNumberClick(event) {
+            const number = event.target.dataset.number;
+            const gridItem = event.target;
+            
+            // If in admin mode and marking as sold
+            if (isAdmin && isMarkingAsSold) {
+                if (gridItem.classList.contains('available') || gridItem.classList.contains('separated')) {
+                    // Marcar como vendido directamente por admin
+                    markNumberAsSold(number, {
+                        firstName: "Admin",
+                        lastName: "Venta",
+                        phoneNumber: "000000000"
+                    });
+                    
+                    updateGridItem(number, 'sold');
+                    updateProgressBar();
+                    
+                    Swal.fire({
+                        title: 'Número vendido',
+                        text: `El número ${number} ha sido marcado como vendido por el administrador.`,
+                        icon: 'success',
+                        confirmButtonText: 'Aceptar'
+                    });
+                }
+                return;
+            }
+            
+            // Regular user flow
+            if (gridItem.classList.contains('available')) {
+                // Desmarcar todos los números separados si el usuario selecciona uno nuevo
+                selectedNumbers.forEach(n => updateGridItem(n, 'available'));
+                selectedNumbers = [];
+
+                // Marcar como separado (ahora solo se permite 1)
+                selectedNumbers.push(number);
+                updateGridItem(number, 'separated');
+                document.getElementById('selectedNumber').value = number;
+                updateProgressBar();
+            } else if (gridItem.classList.contains('separated')) {
+                // Desmarcar número separado
+                selectedNumbers = selectedNumbers.filter(n => n !== number);
+                updateGridItem(number, 'available');
+                document.getElementById('selectedNumber').value = '';
+                updateProgressBar();
+            } else if (gridItem.classList.contains('sold')) {
+                Swal.fire({
+                    title: 'Número vendido',
+                    text: `El número ${number} ya fue vendido. Por favor, selecciona otro.`,
+                    icon: 'info',
+                    confirmButtonText: 'Entendido'
+                });
+            }
+        }
+        
+        // Toggle admin form visibility
+        function toggleAdminForm() {
+            const adminForm = document.getElementById('adminForm');
+            adminForm.style.display = 'block';
+        }
+        
+        function closeAdminForm() {
+            const adminForm = document.getElementById('adminForm');
+            adminForm.style.display = 'none';
+        }
+        
+        // Handle admin login
+        function handleAdminLogin() {
+            const codeInput = document.getElementById('adminCode').value;
+            
+            if (codeInput === adminCode) {
+                isAdmin = true;
+                document.getElementById('adminForm').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+                document.getElementById('adminCode').value = '';
+                
+                Swal.fire({
+                    title: 'Acceso concedido',
+                    text: 'Has ingresado al modo administrador.',
+                    icon: 'success',
+                    confirmButtonText: 'Continuar'
+                });
+            } else {
+                Swal.fire({
+                    title: 'Acceso denegado',
+                    text: 'Código incorrecto.',
+                    icon: 'error',
+                    confirmButtonText: 'Intentar de nuevo'
+                });
+            }
+        }
+        
+        // Handle random number pick
+        function handleRandomPick() {
+            const availableNumbers = [];
+            const gridItems = document.querySelectorAll('.grid-item.available');
+            
+            // Get all available numbers
+            gridItems.forEach(item => {
+                availableNumbers.push(item.dataset.number);
+            });
+            
+            if (availableNumbers.length === 0) {
+                Swal.fire({
+                    title: 'No hay números disponibles',
+                    text: 'Todos los números han sido separados o vendidos.',
+                    icon: 'info',
+                    confirmButtonText: 'Aceptar'
+                });
+                return;
+            }
+            
+            // Desmarcar todos los números separados si el usuario selecciona uno nuevo
+            selectedNumbers.forEach(n => updateGridItem(n, 'available'));
+            selectedNumbers = [];
+
+            // Select a random number
+            const randomIndex = Math.floor(Math.random() * availableNumbers.length);
+            const randomNumber = availableNumbers[randomIndex];
+            
+            // Mark as separated (solo 1)
+            selectedNumbers.push(randomNumber);
+            updateGridItem(randomNumber, 'separated');
+            document.getElementById('selectedNumber').value = randomNumber;
+            updateProgressBar();
+            
+            // Highlight the selected number
+            const selectedItem = document.querySelector(`.grid-item[data-number="${randomNumber}"]`);
+            selectedItem.classList.add('highlight');
+            setTimeout(() => {
+                selectedItem.classList.remove('highlight');
+            }, 2000);
+        }
+        
+        // NUEVA FUNCIÓN: Redirige a WhatsApp para confirmar la compra.
+        function handleWhatsAppRedirect() {
+            const selectedNumber = document.getElementById('selectedNumber').value;
+            const firstName = document.getElementById('firstName').value;
+            const lastName = document.getElementById('lastName').value;
+            const phoneNumber = document.getElementById('phoneNumber').value;
+            
+            if (!selectedNumber) {
+                Swal.fire({
+                    title: 'Número no seleccionado',
+                    text: 'Por favor, selecciona un número antes de confirmar.',
+                    icon: 'warning',
+                    confirmButtonText: 'Aceptar'
+                });
+                return;
+            }
+            
+            if (!firstName || !lastName || !phoneNumber) {
+                Swal.fire({
+                    title: 'Información incompleta',
+                    text: 'Por favor, completa todos los campos del formulario.',
+                    icon: 'warning',
+                    confirmButtonText: 'Aceptar'
+                });
+                return;
+            }
+            
+            // 1. Crear el mensaje predefinido
+            const message = 
+                `*CONFIRMAR PARTICIPACIÓN*\n\n` +
+                `Hola, quiero comprar la participación para el sorteo *${raffleData.name}*.\n\n` +
+                `*Número Seleccionado:* ${selectedNumber}\n` +
+                `*Precio:* $${raffleData.price.toLocaleString()}\n` +
+                `*Nombre:* ${firstName} ${lastName}\n` +
+                `*Mi Celular:* ${phoneNumber}\n\n` +
+                `Por favor, envíame los datos de pago.`;
+            
+            const whatsappUrl = `https://wa.me/${adminWhatsappNumber}?text=${encodeURIComponent(message)}`;
+            
+            // 2. Notificar al usuario y abrir WhatsApp
+            Swal.fire({
+                title: 'Redirigiendo a WhatsApp',
+                text: 'Serás dirigido a WhatsApp para completar tu compra y pago. Tu número quedará apartado (separado) hasta que el administrador confirme la venta.',
+                icon: 'info',
+                showCancelButton: true,
+                confirmButtonText: 'Ir a WhatsApp',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.open(whatsappUrl, '_blank');
+                    
+                    // 3. (Opcional) Mostrar el modal de "pago exitoso" como "solicitud enviada"
+                    document.getElementById('confirmedNumber').textContent = selectedNumber;
+                    const successModal = new bootstrap.Modal(document.getElementById('paymentSuccessModal'));
+                    successModal.show();
+
+                    // La acción de cambiar a 'vendido' debe ser manual por el administrador.
+                    // Los datos del cliente se pierden en el front-end, pero ya se enviaron por WhatsApp.
+                }
+            });
+        }
+        
+        // Simular pago (eliminada, pero se deja la estructura para no romper el código anterior)
+        function simulatePayment(number, customer) {
+            // Esta función ya no se usa, pero se mantiene la estructura por si se desea usar en el panel de admin
+            markNumberAsSold(number, customer);
+            updateGridItem(number, 'sold');
+            updateProgressBar();
+            
+            // Clear form and selected numbers
+            document.getElementById('firstName').value = '';
+            document.getElementById('lastName').value = '';
+            document.getElementById('phoneNumber').value = '';
+            document.getElementById('selectedNumber').value = '';
+            selectedNumbers = selectedNumbers.filter(n => n !== number);
+            
+            // Show success message
+            document.getElementById('confirmedNumber').textContent = number;
+            document.getElementById('confirmedName').textContent = `${customer.firstName} ${customer.lastName}`;
+            
+            const successModal = new bootstrap.Modal(document.getElementById('paymentSuccessModal'));
+            successModal.show();
+            
+            saveToLocalStorage();
+        }
+        
+        // Share functions
+        function shareOnWhatsApp() {
+            const text = `¡Participa en el Bomba Sorteos! ${raffleData.name} - ${window.location.href}`;
+            const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+        }
+        
+        function shareOnInstagram() {
+            // Instagram no tiene una API de compartir directa desde la web.
+            // Se ofrece al usuario copiar el enlace y abrir la app.
+            const shareText = `¡Participa en el Bomba Sorteos! ${raffleData.name}. Entra aquí: ${window.location.href}`;
+            
+            Swal.fire({
+                title: 'Compartir en Instagram',
+                text: 'Instagram no permite compartir directamente desde web. Copia el siguiente texto para pegarlo en tus historias o mensajes:',
+                icon: 'info',
+                input: 'textarea',
+                inputValue: shareText,
+                showCancelButton: true,
+                confirmButtonText: 'Abrir Instagram',
+                cancelButtonText: 'Cerrar',
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Intenta abrir la app de Instagram (esto puede fallar en desktop)
+                    window.open('https://www.instagram.com/', '_blank');
+                }
+            });
+        }
+        
+        // Handle raffle deletion
+        function handleDeleteRaffle() {
+            if (!isAdmin) return;
+            
+            Swal.fire({
+                title: '¿Estás seguro?',
+                text: "Esta acción eliminará todos los datos de la rifa actual. Esta acción no se puede deshacer.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Sí, eliminar',
+                cancelButtonText: 'Cancelar',
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Clear all data
+                    participants = [];
+                    selectedNumbers = [];
+                    
+                    // Reset grid
+                    initializeGrid();
+                    updateProgressBar();
+                    
+                    // Clear localStorage
+                    localStorage.removeItem('raffleParticipants');
+                    localStorage.removeItem('raffleData');
+                    
+                    Swal.fire(
+                        '¡Eliminado!',
+                        'La rifa ha sido eliminada correctamente.',
+                        'success'
+                    );
+                }
+            });
+        }
+        
+        // Handle raffle reset
+        function handleResetRaffle() {
+            if (!isAdmin) return;
+            
+            Swal.fire({
+                title: '¿Estás seguro?',
+                text: "Esta acción mantendrá la información de la rifa pero restablecerá todos los números a disponibles.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Sí, restablecer',
+                cancelButtonText: 'Cancelar',
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Keep raffle data but clear participants
+                    participants = [];
+                    selectedNumbers = [];
+                    
+                    // Reset grid
+                    initializeGrid();
+                    updateProgressBar();
+                    
+                    // Update localStorage
+                    saveToLocalStorage();
+                    
+                    Swal.fire(
+                        '¡Restablecido!',
+                        'La rifa ha sido restablecida correctamente.',
+                        'success'
+                    );
+                }
+            });
+        }
+        
+        // Handle export data
+        function handleExportData() {
+            if (!isAdmin) return;
+            
+            // Prepare data for export
+            const exportData = {
+                raffleInfo: raffleData,
+                participants: participants
+            };
+            
+            // Convert to JSON string
+            const jsonStr = JSON.stringify(exportData, null, 2);
+            
+            // Create blob and download link
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `bomba-sorteos-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        // Toggle marking as sold mode
+        function toggleMarkAsSold() {
+            if (!isAdmin) return;
+            
+            isMarkingAsSold = !isMarkingAsSold;
+            const markButton = document.getElementById('markAsSold');
+            
+            if (isMarkingAsSold) {
+                markButton.classList.remove('btn-primary');
+                markButton.classList.add('btn-danger');
+                markButton.innerHTML = '<i class="fa-solid fa-xmark me-1"></i> Cancelar Marcar como Vendido';
+                
+                Swal.fire({
+                    title: 'Modo activado',
+                    text: 'Haz clic en cualquier número disponible o separado para marcarlo como vendido.',
+                    icon: 'info',
+                    confirmButtonText: 'Entendido'
+                });
+            } else {
+                markButton.classList.remove('btn-danger');
+                markButton.classList.add('btn-primary');
+                markButton.innerHTML = '<i class="fa-solid fa-check-circle me-1"></i> Marcar como Vendido';
+            }
+        }
+        
+        // Handle internal draw
+        function handleInternalDraw() {
+            if (!isAdmin) return;
+            
+            // Get all sold numbers
+            const soldNumbers = [];
+            participants.forEach(p => {
+                soldNumbers.push(p.number);
+            });
+            
+            if (soldNumbers.length === 0) {
+                Swal.fire({
+                    title: 'No hay participantes',
+                    text: 'No hay números vendidos para realizar el sorteo.',
+                    icon: 'warning',
+                    confirmButtonText: 'Aceptar'
+                });
+                return;
+            }
+            
+            // Show draw modal
+            const drawModal = new bootstrap.Modal(document.getElementById('drawModal'));
+            drawModal.show();
+            
+            // Hide result initially
+            document.getElementById('drawResult').style.display = 'none';
+            
+            // Simulate drawing process
+            setTimeout(() => {
+                // Select random winner
+                const randomIndex = Math.floor(Math.random() * soldNumbers.length);
+                const winningNumber = soldNumbers[randomIndex];
+                
+                // Find winner data
+                const winner = participants.find(p => p.number === winningNumber);
+                
+                // Update modal with result
+                document.getElementById('winningNumber').textContent = winningNumber;
+                document.getElementById('winnerName').textContent = `${winner.firstName} ${winner.lastName}`;
+                document.getElementById('drawResult').style.display = 'block';
+                
+                // Hide spinner
+                document.querySelector('#drawModal .spinner-border').style.display = 'none';
+            }, 3000);
+        }
+        
+        // Handle save new raffle
+        function handleSaveNewRaffle() {
+            if (!isAdmin) return;
+            
+            const name = document.getElementById('newRaffleName').value;
+            const description = document.getElementById('newRaffleDescription').value;
+            const price = parseFloat(document.getElementById('newRafflePrice').value);
+            const date = new Date(document.getElementById('newRaffleDate').value);
+            
+            if (!name || !description || isNaN(price) || isNaN(date.getTime())) {
+                Swal.fire({
+                    title: 'Información incompleta',
+                    text: 'Por favor, completa todos los campos del formulario.',
+                    icon: 'warning',
+                    confirmButtonText: 'Aceptar'
+                });
+                return;
+            }
+            
+            // Update raffle data
+            raffleData = {
+                name,
+                description,
+                price,
+                date
+            };
+            
+            // Update UI
+            document.getElementById('raffleName').textContent = name;
+            document.getElementById('raffleDescription').textContent = description;
+            document.getElementById('rafflePrice').textContent = `$${raffleData.price.toLocaleString()}`;
+            document.getElementById('raffleDate').textContent = formatDate(date);
+            
+            // Clear participants and reset grid
+            participants = [];
+            selectedNumbers = [];
+            initializeGrid();
+            updateProgressBar();
+            
+            // Save to localStorage
+            saveToLocalStorage();
+            
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('newRaffleModal'));
+            modal.hide();
+            
+            Swal.fire({
+                title: '¡Rifa creada!',
+                text: 'La nueva rifa ha sido creada correctamente.',
+                icon: 'success',
+                confirmButtonText: 'Aceptar'
+            });
+        }
+        
+        // Helper functions
+        function updateGridItem(number, status) {
+            const gridItem = document.querySelector(`.grid-item[data-number="${number}"]`);
+            
+            gridItem.className = 'grid-item ' + status;
+        }
+        
+        function markNumberAsSold(number, customer) {
+            // Add to participants list
+            participants.push({
+                number: number,
+                firstName: customer.firstName,
+                lastName: customer.lastName,
+                phoneNumber: customer.phoneNumber,
+                timestamp: new Date().toISOString()
+            });
+            
+            // Remove from selected numbers if it's there
+            selectedNumbers = selectedNumbers.filter(n => n !== number);
+        }
+        
+        function updateProgressBar() {
+            const total = 100; // Total numbers
+            const soldCount = participants.length;
+            const separatedCount = selectedNumbers.length;
+            const chosenCount = 0; // Not used in this version
+            const availableCount = total - soldCount - separatedCount - chosenCount;
+            
+            // Update counts
+            document.getElementById('countAvailable').textContent = availableCount;
+            document.getElementById('countSeparated').textContent = separatedCount;
+            document.getElementById('countChosen').textContent = chosenCount;
+            document.getElementById('countSold').textContent = soldCount;
+            
+            // Update progress bar percentages
+            document.getElementById('progressAvailable').style.width = `${availableCount}%`;
+            document.getElementById('progressSeparated').style.width = `${separatedCount}%`;
+            document.getElementById('progressChosen').style.width = `${chosenCount}%`;
+            document.getElementById('progressSold').style.width = `${soldCount}%`;
+            
+            // Asegúrate de que los números separados que se cargan sigan en estado 'separated'
+            selectedNumbers.forEach(number => updateGridItem(number, 'separated'));
+        }
+        
+        function saveToLocalStorage() {
+            localStorage.setItem('raffleParticipants', JSON.stringify(participants));
+            localStorage.setItem('raffleData', JSON.stringify(raffleData));
+            localStorage.setItem('selectedNumbers', JSON.stringify(selectedNumbers));
+        }
+        
+        function loadFromLocalStorage() {
+            const storedParticipants = localStorage.getItem('raffleParticipants');
+            const storedRaffleData = localStorage.getItem('raffleData');
+            const storedSelectedNumbers = localStorage.getItem('selectedNumbers');
+            
+            if (storedParticipants) {
+                participants = JSON.parse(storedParticipants);
+                
+                // Update grid for sold numbers
+                participants.forEach(participant => {
+                    updateGridItem(participant.number, 'sold');
+                });
+            }
+            
+            if (storedRaffleData) {
+                raffleData = JSON.parse(storedRaffleData);
+                
+                // Convert date string back to Date object
+                raffleData.date = new Date(raffleData.date);
+                
+                // Update UI
+                document.getElementById('raffleName').textContent = raffleData.name;
+                document.getElementById('raffleDescription').textContent = raffleData.description;
+                document.getElementById('rafflePrice').textContent = `$${raffleData.price.toLocaleString()}`;
+                document.getElementById('raffleDate').textContent = formatDate(raffleData.date);
+            }
+            
+            if (storedSelectedNumbers) {
+                selectedNumbers = JSON.parse(storedSelectedNumbers);
+                
+                // Update grid for separated numbers
+                selectedNumbers.forEach(number => {
+                    updateGridItem(number, 'separated');
+                });
+            }
+        }
+        
+        function formatDate(date) {
+            return new Intl.DateTimeFormat('es-CO', { 
+                day: '2-digit', 
+                month: '2-digit', 
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            }).format(date);
+        }
+        
+        function updateCountdown() {
+            const now = new Date();
+            const raffleTime = new Date(raffleData.date);
+            const diff = raffleTime - now;
+            
+            if (diff <= 0) {
+                document.getElementById('countdown').textContent = "¡El sorteo ha finalizado!";
+                return;
+            }
+            
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            
+            document.getElementById('countdown').textContent = 
+                `Faltan: ${days.toString().padStart(2, '0')}D:${hours.toString().padStart(2, '0')}H:${minutes.toString().padStart(2, '0')}M:${seconds.toString().padStart(2, '0')}S`;
+        }
+    </script>
+</body>
+</html>
